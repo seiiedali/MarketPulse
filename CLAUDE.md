@@ -90,7 +90,8 @@ MarketPulse/
 - **Thread marshaling** — `MarketDataService` fires events from a `System.Threading.Timer` (thread pool). `BaseViewModel` captures `DispatcherQueue` at construction and TryEnqueue all UI updates.
 - **Prices in Toman** — TGJU returns Rials (÷10 to convert). Bonbast returns Toman directly.
 - **Alpha Vantage limit** — free tier is 25 req/day. It's the last fallback for commodities only; avoid calling it if primary sources succeed.
-- **System tray** — `Closed` event is intercepted (`args.Handled = true`) and window hidden instead; double-click tray icon to restore.
+- **System tray** — `Closed` event is intercepted (`args.Handled = true`) and window hidden instead; double-click tray icon to restore, right-click for an Open/Exit context menu (`TrayHelper` builds the menu via `CreatePopupMenu`/`TrackPopupMenuEx`). Exit sets a `_isExiting` flag on `MainWindow` before calling `Application.Current.Exit()` so `OnClosed` lets the real close through instead of hiding to tray again.
+- **Window/taskbar icon** — WinUI 3 unpackaged apps don't pick up `ApplicationIcon` at runtime; `MainWindow.ApplyIcon()` calls `AppWindow.SetIcon()` explicitly with `Assets\AppIcon.ico`. The tray icon itself is loaded separately via `LoadImage` in `TrayHelper` (falls back to the stock `IDI_APPLICATION` icon if the file is missing).
 
 ## API Keys (in Services/ApiKeys.cs)
 

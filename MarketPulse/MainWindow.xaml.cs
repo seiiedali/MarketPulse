@@ -10,11 +10,13 @@ namespace MarketPulse;
 public sealed partial class MainWindow : Window
 {
     private TrayHelper? _tray;
+    private bool _isExiting;
 
     public MainWindow()
     {
         InitializeComponent();
         ApplyMica();
+        ApplyIcon();
         SetupTray();
 
         // Select Dashboard by default
@@ -27,6 +29,13 @@ public sealed partial class MainWindow : Window
         Closed += OnClosed;
     }
 
+    private void ApplyIcon()
+    {
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+        if (File.Exists(iconPath))
+            AppWindow.SetIcon(iconPath);
+    }
+
     private void ApplyMica()
     {
         if (MicaController.IsSupported())
@@ -37,7 +46,7 @@ public sealed partial class MainWindow : Window
 
     private void SetupTray()
     {
-        _tray = new TrayHelper(ShowFromTray);
+        _tray = new TrayHelper(ShowFromTray, ExitFromTray);
     }
 
     private void ShowFromTray()
@@ -46,6 +55,16 @@ public sealed partial class MainWindow : Window
         {
             AppWindow.Show();
             AppWindow.MoveInZOrderAtTop();
+        });
+    }
+
+    private void ExitFromTray()
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            _isExiting = true;
+            _tray?.Dispose();
+            Application.Current.Exit();
         });
     }
 
@@ -70,6 +89,12 @@ public sealed partial class MainWindow : Window
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        if (_isExiting)
+        {
+            _tray?.Dispose();
+            return;
+        }
+
         // Hide to tray, don't actually close
         args.Handled = true;
         AppWindow.Hide();

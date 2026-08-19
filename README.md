@@ -12,7 +12,7 @@ Shows live prices for Iranian currencies, gold & coins, global commodities, and 
 - **Currencies → Toman** — 28+ currencies converted to Iranian Toman (TGJU + Bonbast + Alanchand)
 - **Iran Gold** — All coin types (Emami, Bahar Azadi, half, quarter, gram gold) + USDT/TMN
 - Automatic refresh every 5 minutes with source indicator per row
-- Minimize to system tray on close; double-click tray icon to restore
+- Minimize to system tray on close; double-click tray icon to restore, right-click for Open/Exit menu
 
 ## Prerequisites
 
@@ -128,4 +128,4 @@ MarketPulse/
 - **Fallback pipeline** — each market group has ordered sources; first success wins. Source dot shows which source served each row.
 - **Thread marshaling** — `MarketDataService` fires events from a thread-pool timer. `BaseViewModel` captures `DispatcherQueue` at construction and enqueues all UI updates.
 - **Prices in Toman** — TGJU returns Rials (÷10 to convert). Bonbast returns Toman directly.
-- **System tray** — `Closed` event is intercepted (`args.Handled = true`) and window hidden; double-click tray icon to restore.
+- **System tray** — `Closed` event is intercepted (`args.Handled = true`) and window hidden unless the tray menu's Exit was chosen. Double-click tray icon to restore; right-click for an Open/Exit context menu.
