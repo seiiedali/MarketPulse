@@ -8,7 +8,7 @@ public partial class CryptoViewModel : BaseViewModel
 {
     public ObservableCollection<MarketItem> Items { get; } = [];
 
-    public CryptoViewModel(MarketDataService svc) : base(svc) { }
+    public CryptoViewModel(MarketDataService svc) : base(svc) => SeedFromCache();
 
     protected override void OnDataRefreshed(IReadOnlyList<MarketItem> items)
     {

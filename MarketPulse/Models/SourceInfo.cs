@@ -18,4 +18,15 @@ public record SourceInfo(
     public static readonly SourceInfo Alanchand   = new("alanchand",   "AC",  "AlanChand.com",    "https://alanchand.com",      "#FF6B35");
     public static readonly SourceInfo Frankfurter = new("frankfurter", "FF",  "Frankfurter (ECB)","https://frankfurter.dev",    "#003399");
     public static readonly SourceInfo Cached      = new("cached",      "—",  "Cached",            "",                           "#888888");
+
+    public static readonly IReadOnlyList<SourceInfo> All =
+    [
+        GoldApi, OilPrice, AlphaVantage, CoinGecko, Binance, Bonbast, Tgju, Alanchand, Frankfurter
+    ];
+
+    private static readonly Dictionary<string, SourceInfo> ById =
+        All.Append(Cached).ToDictionary(s => s.Id);
+
+    public static SourceInfo FromId(string? id) =>
+        id is not null && ById.TryGetValue(id, out var s) ? s : Cached;
 }

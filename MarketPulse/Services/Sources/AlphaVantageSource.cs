@@ -24,6 +24,8 @@ public class AlphaVantageSource(HttpClient http) : IMarketSource
         var results = new List<MarketItem>();
         foreach (var (func, id, name, sym) in Commodities)
         {
+            if (!AlphaVantageQuota.TryConsume()) break; // daily budget exhausted — stop, keep what we have
+
             try
             {
                 var url = $"https://www.alphavantage.co/query?function={func}&interval=monthly&apikey={ApiKeys.AlphaVantage}";

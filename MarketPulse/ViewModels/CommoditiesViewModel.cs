@@ -8,7 +8,7 @@ public partial class CommoditiesViewModel : BaseViewModel
 {
     public ObservableCollection<MarketItem> Items { get; } = [];
 
-    public CommoditiesViewModel(MarketDataService svc) : base(svc) { }
+    public CommoditiesViewModel(MarketDataService svc) : base(svc) => SeedFromCache();
 
     protected override void OnDataRefreshed(IReadOnlyList<MarketItem> items)
     {

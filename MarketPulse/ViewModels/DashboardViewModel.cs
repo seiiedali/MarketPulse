@@ -31,6 +31,8 @@ public partial class DashboardViewModel : BaseViewModel
                 IsLoading   = true,
             });
         }
+
+        SeedFromCache();
     }
 
     protected override void OnDataRefreshed(IReadOnlyList<MarketItem> items)

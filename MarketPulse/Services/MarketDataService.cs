@@ -45,8 +45,18 @@ public class MarketDataService : IDisposable
             ([tgju, bonbast, alanchand],  [ItemCategory.CurrencyToToman, ItemCategory.IranGold]),
         ];
 
+        // Load whatever we saved last session so the UI has real data immediately,
+        // instead of every tab starting blank until the first network refresh lands.
+        foreach (var item in CacheStore.Load())
+            _cache.TryAdd(item.Id, item);
+
+        // If the cache is still fresh, don't hammer the APIs the moment the app opens —
+        // wait out the remainder of the interval instead.
+        var age = CacheStore.LastSavedAtUtc is { } savedAt ? DateTime.UtcNow - savedAt : TimeSpan.MaxValue;
+        var dueTime = age < RefreshInterval ? RefreshInterval - age : TimeSpan.Zero;
+
         _timer = new System.Threading.Timer(_ => _ = RefreshAsync(), null,
-            TimeSpan.Zero, RefreshInterval);
+            dueTime, RefreshInterval);
     }
 
     public IReadOnlyDictionary<string, MarketItem> Cache => _cache;
@@ -66,7 +76,9 @@ public class MarketDataService : IDisposable
 
         LoadingChanged?.Invoke(false);
         _refreshing = false;
-        DataRefreshed?.Invoke([.. _cache.Values]);
+        var snapshot = _cache.Values.ToList();
+        DataRefreshed?.Invoke(snapshot);
+        _ = Task.Run(() => CacheStore.Save(snapshot));
     }
 
     private async Task FetchGroupAsync(IMarketSource[] sources, CancellationToken ct)

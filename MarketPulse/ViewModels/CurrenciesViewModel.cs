@@ -8,7 +8,7 @@ public partial class CurrenciesViewModel : BaseViewModel
 {
     public ObservableCollection<MarketItem> Items { get; } = [];
 
-    public CurrenciesViewModel(MarketDataService svc) : base(svc) { }
+    public CurrenciesViewModel(MarketDataService svc) : base(svc) => SeedFromCache();
 
     protected override void OnDataRefreshed(IReadOnlyList<MarketItem> items)
     {

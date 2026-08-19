@@ -10,7 +10,12 @@ public class SourceColorConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        var hex = value is SourceInfo si ? si.HexColor : "#888888";
+        var hex = value switch
+        {
+            SourceInfo si => si.HexColor,
+            string s       => s,
+            _              => "#888888"
+        };
         return new SolidColorBrush(ParseHex(hex));
     }
     public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotImplementedException();

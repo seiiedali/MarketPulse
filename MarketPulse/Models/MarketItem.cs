@@ -19,6 +19,8 @@ public partial class MarketItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsPositive))]
     private decimal _price;
 
+    partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(FormattedPrice));
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FormattedChange))]
     private decimal _change24h;
@@ -33,12 +35,19 @@ public partial class MarketItem : ObservableObject
     [ObservableProperty] private int _pinnedOrder;
     [ObservableProperty] private bool _isLoading;
 
-    public string FormattedPrice => Currency switch
+    public string FormattedPrice
     {
-        "TMN" => Price.ToString("N0") + " تومان",
-        "USD" => "$" + (Price >= 1000 ? Price.ToString("N2") : Price.ToString("N4")),
-        _     => Price.ToString("N2") + " " + Currency
-    };
+        get
+        {
+            if (IsLoading && Price == 0) return "···";
+            return Currency switch
+            {
+                "TMN" => Price.ToString("N0") + " تومان",
+                "USD" => "$" + (Price >= 1000 ? Price.ToString("N2") : Price.ToString("N4")),
+                _     => Price.ToString("N2") + " " + Currency
+            };
+        }
+    }
 
     public string FormattedChange =>
         (ChangePercent24h >= 0 ? "+" : "") + ChangePercent24h.ToString("F2") + "%";

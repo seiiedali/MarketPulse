@@ -29,6 +29,15 @@ public abstract partial class BaseViewModel : ObservableObject
 
     protected abstract void OnDataRefreshed(IReadOnlyList<MarketItem> items);
 
+    // Call at the end of a derived constructor (after its Items collection is
+    // initialized) so a tab shows whatever data is already cached instead of
+    // sitting empty until the next timer-driven refresh.
+    protected void SeedFromCache()
+    {
+        if (DataService.Cache.Count > 0)
+            OnDataRefreshed([.. DataService.Cache.Values]);
+    }
+
     [RelayCommand]
     public async Task RefreshAsync() => await DataService.RefreshAsync();
 

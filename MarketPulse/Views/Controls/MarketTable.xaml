@@ -3,7 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:MarketPulse.Models"
-    xmlns:converters="using:MarketPulse.Converters">
+    xmlns:converters="using:MarketPulse.Converters"
+    xmlns:controls="using:MarketPulse.Views.Controls">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -29,11 +30,14 @@
                 <Button x:Name="SortPriceBtn"  Content="Price ↕"  Grid.Column="1" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortPrice_Click"/>
                 <Button x:Name="SortChangeBtn" Content="24h Chg ↕" Grid.Column="2" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortChange_Click"/>
                 <Button x:Name="SortPctBtn"    Content="% ↕"      Grid.Column="3" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortPct_Click"/>
-                <TextBlock Grid.Column="4"     Text="Src"
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Bottom"/>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                    <TextBlock Text="Src"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               VerticalAlignment="Center"/>
+                    <controls:SourceLegendButton/>
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -111,5 +115,20 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
+
+        <!-- Empty / loading state -->
+        <StackPanel x:Name="EmptyState"
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="12"
+                    Visibility="Collapsed">
+            <ProgressRing x:Name="EmptyStateRing" Width="32" Height="32" IsActive="True"/>
+            <TextBlock x:Name="EmptyStateText"
+                       Text="Fetching market data…"
+                       Style="{StaticResource BodyTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
     </Grid>
 </UserControl>

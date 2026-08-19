@@ -8,7 +8,7 @@ public partial class IranGoldViewModel : BaseViewModel
 {
     public ObservableCollection<MarketItem> Items { get; } = [];
 
-    public IranGoldViewModel(MarketDataService svc) : base(svc) { }
+    public IranGoldViewModel(MarketDataService svc) : base(svc) => SeedFromCache();
 
     protected override void OnDataRefreshed(IReadOnlyList<MarketItem> items)
     {
