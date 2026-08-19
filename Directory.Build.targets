@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    XAML-compiled .xbf files are placed in the build output directory by the XAML compiler
+    but are not automatically included in the dotnet publish output.
+    This target copies them after publish so the published folder is self-contained.
+  -->
+  <Target Name="_CopyXbfFilesToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_XbfFiles Include="$(OutDir)**\*.xbf" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_XbfFiles)"
+          DestinationFiles="@(_XbfFiles->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

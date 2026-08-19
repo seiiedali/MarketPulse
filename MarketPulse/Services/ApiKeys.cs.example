@@ -1,0 +1,10 @@
+namespace MarketPulse.Services;
+
+// Copy this file to ApiKeys.cs and fill in your own keys.
+// ApiKeys.cs is gitignored and must never be committed.
+internal static class ApiKeys
+{
+    public const string GoldApi      = "YOUR_GOLDAPI_IO_KEY";
+    public const string OilPrice     = "YOUR_OILPRICEAPI_KEY";
+    public const string AlphaVantage = "YOUR_ALPHAVANTAGE_KEY";
+}

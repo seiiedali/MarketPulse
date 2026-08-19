@@ -1,0 +1,115 @@
+<UserControl
+    x:Class="MarketPulse.Views.Controls.MarketTable"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:MarketPulse.Models"
+    xmlns:converters="using:MarketPulse.Converters">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Column headers -->
+        <Border Grid.Row="0"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="12,0,12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="1.5*"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="70"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="SortNameBtn"   Content="Name ↕"   Grid.Column="0" Style="{StaticResource ColumnHeader}" Click="SortName_Click"/>
+                <Button x:Name="SortPriceBtn"  Content="Price ↕"  Grid.Column="1" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortPrice_Click"/>
+                <Button x:Name="SortChangeBtn" Content="24h Chg ↕" Grid.Column="2" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortChange_Click"/>
+                <Button x:Name="SortPctBtn"    Content="% ↕"      Grid.Column="3" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortPct_Click"/>
+                <TextBlock Grid.Column="4"     Text="Src"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Bottom"/>
+            </Grid>
+        </Border>
+
+        <!-- Table rows -->
+        <ListView
+            x:Name="ItemList"
+            Grid.Row="1"
+            SelectionMode="None"
+            IsItemClickEnabled="False"
+            ItemContainerStyle="{StaticResource TableRow}">
+
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:MarketItem">
+                    <Grid Padding="12,10" MinHeight="48">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="1.5*"/>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Name + Symbol -->
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Name}"
+                                       FontWeight="SemiBold"
+                                       FontSize="13"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{x:Bind Symbol}"
+                                       FontSize="11"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+
+                        <!-- Price -->
+                        <TextBlock Grid.Column="1"
+                                   Text="{x:Bind FormattedPrice, Mode=OneWay}"
+                                   FontSize="13"
+                                   FontFamily="Consolas"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"/>
+
+                        <!-- 24h Change -->
+                        <TextBlock Grid.Column="2"
+                                   Text="{x:Bind Change24h, Converter={StaticResource NumberFmt}, Mode=OneWay}"
+                                   FontSize="12"
+                                   FontFamily="Consolas"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   Foreground="{x:Bind ChangePercent24h, Converter={StaticResource PriceColorConverter}, Mode=OneWay}"/>
+
+                        <!-- % Change -->
+                        <TextBlock Grid.Column="3"
+                                   Text="{x:Bind FormattedChange, Mode=OneWay}"
+                                   FontSize="12"
+                                   FontFamily="Consolas"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   Foreground="{x:Bind ChangePercent24h, Converter={StaticResource PriceColorConverter}, Mode=OneWay}"/>
+
+                        <!-- Source dot + code -->
+                        <StackPanel Grid.Column="4"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="3"
+                                    ToolTipService.ToolTip="{x:Bind Source.Name, Mode=OneWay}">
+                            <Ellipse Style="{StaticResource SourceDot}"
+                                     Fill="{x:Bind Source, Converter={StaticResource SourceColorConverter}, Mode=OneWay}"/>
+                            <TextBlock Text="{x:Bind Source.ShortCode, Mode=OneWay}"
+                                       FontSize="10"
+                                       VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

@@ -1,0 +1,85 @@
+<Page
+    x:Class="MarketPulse.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:MarketPulse.Models"
+    xmlns:converters="using:MarketPulse.Converters"
+    Background="Transparent">
+
+    <Grid Padding="16,0,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top bar -->
+        <Grid Grid.Row="0" Margin="0,8,0,16">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" VerticalAlignment="Center">
+                <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                              Width="18" Height="18"
+                              Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}"/>
+                <TextBlock x:Name="LastUpdatedText" VerticalAlignment="Center"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <Button Content="&#xE72C; Refresh"
+                        FontFamily="Segoe Fluent Icons"
+                        Command="{x:Bind ViewModel.RefreshCommand}"
+                        Style="{StaticResource AccentButtonStyle}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Pinned cards grid -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled">
+            <ItemsRepeater x:Name="PinsRepeater"
+                           ItemsSource="{x:Bind ViewModel.PinnedItems}">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="220"
+                                       MinItemHeight="120"
+                                       MinRowSpacing="12"
+                                       MinColumnSpacing="12"/>
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="models:MarketItem">
+                        <Border Style="{StaticResource PriceCard}">
+                            <StackPanel Spacing="4">
+                                <!-- Top row: symbol + source dot -->
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{x:Bind Symbol}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <Ellipse Style="{StaticResource SourceDot}"
+                                             Fill="{x:Bind Source, Converter={StaticResource SourceColorConverter}, Mode=OneWay}"
+                                             ToolTipService.ToolTip="{x:Bind Source.Name, Mode=OneWay}"/>
+                                </StackPanel>
+
+                                <!-- Name -->
+                                <TextBlock Text="{x:Bind Name}"
+                                           FontSize="13"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+
+                                <!-- Price -->
+                                <TextBlock Text="{x:Bind FormattedPrice, Mode=OneWay}"
+                                           FontSize="20"
+                                           FontWeight="SemiBold"
+                                           Margin="0,4,0,4"
+                                           TextTrimming="CharacterEllipsis"/>
+
+                                <!-- Change % -->
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{x:Bind FormattedChange, Mode=OneWay}"
+                                               FontSize="12"
+                                               Foreground="{x:Bind ChangePercent24h, Converter={StaticResource PriceColorConverter}, Mode=OneWay}"/>
+                                    <TextBlock Text="24h"
+                                               FontSize="11"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+        </ScrollViewer>
+    </Grid>
+</Page>
