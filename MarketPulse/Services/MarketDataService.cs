@@ -27,6 +27,9 @@ public class MarketDataService : IDisposable
     {
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         _http.DefaultRequestHeaders.Add("Accept", "application/json");
+        // CoinGecko's public API returns 403 without a descriptive User-Agent —
+        // HttpClient sends none by default (unlike curl/browsers).
+        _http.DefaultRequestHeaders.Add("User-Agent", "MarketPulse/1.2 (Windows; WinUI3 desktop app)");
 
         var goldApi      = new GoldApiSource(_http);
         var oil          = new OilPriceSource(_http);
