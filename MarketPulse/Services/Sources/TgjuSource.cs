@@ -30,10 +30,10 @@ public class TgjuSource(HttpClient http) : IMarketSource
         new("geram24",          "gold24g_tmn",  "طلای ۲۴ عیار",  "24K",   ItemCategory.IranGold, false),
         new("mesghal",          "mesghal_tmn",  "مثقال طلا",     "MESG",  ItemCategory.IranGold, false),
         new("sekee",            "sekke_tmn",    "سکه امامی",     "EMAMI", ItemCategory.IranGold, true),
-        new("seke_bahar_azadi", "azadi_tmn",    "سکه آزادی",     "AZADI", ItemCategory.IranGold, false),
-        new("nim_sekee",        "nim_tmn",      "نیم سکه",       "NIM",   ItemCategory.IranGold, false),
-        new("rob_sekee",        "rob_tmn",      "ربع سکه",       "ROB",   ItemCategory.IranGold, false),
-        new("seke_gerami",      "gram_coin_tmn","سکه گرمی",      "GRAM",  ItemCategory.IranGold, false),
+        new("sekeb",            "azadi_tmn",    "سکه آزادی",     "AZADI", ItemCategory.IranGold, false),
+        new("nim",               "nim_tmn",      "نیم سکه",       "NIM",   ItemCategory.IranGold, false),
+        new("rob",               "rob_tmn",      "ربع سکه",       "ROB",   ItemCategory.IranGold, false),
+        new("gerami",            "gram_coin_tmn", "سکه گرمی",     "GRAM",  ItemCategory.IranGold, false),
     ];
 
     public async Task<IReadOnlyList<MarketItem>> FetchAsync(CancellationToken ct = default)
