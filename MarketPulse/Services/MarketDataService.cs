@@ -9,11 +9,14 @@ public class MarketDataService : IDisposable
     // ─── Events ────────────────────────────────────────────────────────────────
     public event Action<IReadOnlyList<MarketItem>>? DataRefreshed;
     public event Action<bool>? LoadingChanged;
+    public event Action? SourceSettingsChanged;
 
     // ─── State ─────────────────────────────────────────────────────────────────
     private readonly ConcurrentDictionary<string, MarketItem> _cache = new();
     private readonly HttpClient _http;
-    private readonly List<(IMarketSource[] sources, ItemCategory[] categories)> _pipeline;
+    private readonly List<SourceGroup> _groupDefs;
+    private List<(IMarketSource[] sources, ItemCategory[] categories)> _pipeline = [];
+    private SourcePreferences _prefs;
     private CancellationTokenSource _cts = new();
     private readonly System.Threading.Timer _timer;
     private bool _refreshing;
@@ -25,7 +28,6 @@ public class MarketDataService : IDisposable
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         _http.DefaultRequestHeaders.Add("Accept", "application/json");
 
-        // Sources grouped by what they cover, with fallback order
         var goldApi      = new GoldApiSource(_http);
         var oil          = new OilPriceSource(_http);
         var alphaV       = new AlphaVantageSource(_http);
@@ -34,16 +36,24 @@ public class MarketDataService : IDisposable
         var bonbast      = new BonbastSource(_http);
         var tgju         = new TgjuSource(_http);
         var alanchand    = new AlanchandSource(_http);
-        var frankfurter  = new FrankfurterSource(_http);
+        _ = new FrankfurterSource(_http); // reserved — not wired into a pipeline group yet
 
-        // Each entry: ordered fallback list + which categories it covers
-        _pipeline =
+        // Each group is an ordered fallback chain + which categories/tables it feeds.
+        // The effective order and enabled state can be overridden via the Sources page.
+        _groupDefs =
         [
-            ([goldApi, alphaV],           [ItemCategory.Commodity]),
-            ([oil, alphaV],               [ItemCategory.Commodity]),
-            ([coinGecko, binance],        [ItemCategory.Crypto]),
-            ([tgju, bonbast, alanchand],  [ItemCategory.CurrencyToToman, ItemCategory.IranGold]),
+            new SourceGroup("commodities-metals", "Precious Metals",     "Commodities",
+                [goldApi, alphaV],          [ItemCategory.Commodity]),
+            new SourceGroup("commodities-energy",  "Energy",             "Commodities",
+                [oil, alphaV],               [ItemCategory.Commodity]),
+            new SourceGroup("crypto",              "Cryptocurrencies",   "Cryptocurrencies",
+                [coinGecko, binance],        [ItemCategory.Crypto]),
+            new SourceGroup("iran",                "Iran Market",        "Currencies, Gold",
+                [tgju, bonbast, alanchand],  [ItemCategory.CurrencyToToman, ItemCategory.IranGold]),
         ];
+
+        _prefs = SourceSettingsStore.Load();
+        RebuildPipeline();
 
         // Load whatever we saved last session so the UI has real data immediately,
         // instead of every tab starting blank until the first network refresh lands.
@@ -60,6 +70,54 @@ public class MarketDataService : IDisposable
     }
 
     public IReadOnlyDictionary<string, MarketItem> Cache => _cache;
+    public IReadOnlyList<SourceGroup> SourceGroups => _groupDefs;
+
+    // ─── Source settings ───────────────────────────────────────────────────────
+    public bool IsSourceEnabled(string sourceId) =>
+        !_prefs.Enabled.TryGetValue(sourceId, out var enabled) || enabled;
+
+    public IReadOnlyList<IMarketSource> GetOrderedSources(SourceGroup group) =>
+        group.AllSources
+            .Select((s, i) => (s, i))
+            .OrderBy(t => _prefs.Priority.TryGetValue($"{group.Id}:{t.s.SourceId}", out var p) ? p : t.i)
+            .Select(t => t.s)
+            .ToList();
+
+    public void SetSourceEnabled(string sourceId, bool enabled)
+    {
+        _prefs.Enabled[sourceId] = enabled;
+        SourceSettingsStore.Save(_prefs);
+        RebuildPipeline();
+        SourceSettingsChanged?.Invoke();
+    }
+
+    public void MoveSourcePriority(string groupId, string sourceId, int direction)
+    {
+        var group = _groupDefs.FirstOrDefault(g => g.Id == groupId);
+        if (group is null) return;
+
+        var ordered = GetOrderedSources(group).ToList();
+        var idx = ordered.FindIndex(s => s.SourceId == sourceId);
+        var newIdx = idx + direction;
+        if (idx < 0 || newIdx < 0 || newIdx >= ordered.Count) return;
+
+        (ordered[idx], ordered[newIdx]) = (ordered[newIdx], ordered[idx]);
+        for (int i = 0; i < ordered.Count; i++)
+            _prefs.Priority[$"{groupId}:{ordered[i].SourceId}"] = i;
+
+        SourceSettingsStore.Save(_prefs);
+        RebuildPipeline();
+        SourceSettingsChanged?.Invoke();
+    }
+
+    private void RebuildPipeline()
+    {
+        _pipeline = _groupDefs
+            .Select(g => (
+                sources: GetOrderedSources(g).Where(s => IsSourceEnabled(s.SourceId)).ToArray(),
+                categories: g.Categories))
+            .ToList();
+    }
 
     public async Task RefreshAsync()
     {

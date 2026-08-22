@@ -20,8 +20,9 @@
                 <NavigationViewItem Content="Dashboard"           Tag="Dashboard"    Icon="Home"/>
                 <NavigationViewItem Content="Commodities"         Tag="Commodities"  Icon="List"/>
                 <NavigationViewItem Content="Cryptocurrencies"    Tag="Crypto"       Icon="Manage"/>
-                <NavigationViewItem Content="Currencies → Toman"  Tag="Currencies"   Icon="World"/>
-                <NavigationViewItem Content="Iran Gold"           Tag="IranGold"     Icon="Favorite"/>
+                <NavigationViewItem Content="Currencies"          Tag="Currencies"   Icon="World"/>
+                <NavigationViewItem Content="Gold"                Tag="Gold"         Icon="Favorite"/>
+                <NavigationViewItem Content="Sources"              Tag="Sources"     Icon="Setting"/>
             </NavigationView.MenuItems>
 
             <NavigationView.HeaderTemplate>

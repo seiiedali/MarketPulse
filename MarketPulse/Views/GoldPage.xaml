@@ -1,0 +1,160 @@
+<Page
+    x:Class="MarketPulse.Views.GoldPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:MarketPulse.ViewModels"
+    xmlns:controls="using:MarketPulse.Views.Controls"
+    Background="Transparent">
+
+    <Grid Padding="16,0,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Refresh bar -->
+        <Grid Grid.Row="0" Margin="0,8,0,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" VerticalAlignment="Center">
+                <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                              Width="18" Height="18"
+                              Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}"/>
+                <TextBlock x:Name="LastUpdatedText"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center"/>
+                <Button Command="{x:Bind ViewModel.RefreshCommand}"
+                        Style="{StaticResource AccentButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <SymbolIcon Symbol="Refresh"/>
+                        <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Spot price / parity summary -->
+        <Border Grid.Row="1" Style="{StaticResource PriceCard}" Margin="0,0,0,12" Padding="16,10">
+            <StackPanel Orientation="Horizontal" Spacing="28">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="XAU/USD" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock Text="{x:Bind ViewModel.XauUsdText, Mode=OneWay}" FontFamily="Consolas" FontSize="14"/>
+                </StackPanel>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="USD/Toman" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock Text="{x:Bind ViewModel.UsdTmnText, Mode=OneWay}" FontFamily="Consolas" FontSize="14"/>
+                </StackPanel>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Pure gold parity (per gram)" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock Text="{x:Bind ViewModel.GoldParityText, Mode=OneWay}" FontFamily="Consolas" FontSize="14"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Column headers -->
+        <Border Grid.Row="2"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="12,0,12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2.2*"/>
+                    <ColumnDefinition Width="1.6*"/>
+                    <ColumnDefinition Width="1.3*"/>
+                    <ColumnDefinition Width="0.9*"/>
+                    <ColumnDefinition Width="0.9*"/>
+                    <ColumnDefinition Width="70"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="SortNameBtn"   Content="Name ↕"    Grid.Column="0" Style="{StaticResource ColumnHeader}" Click="SortName_Click"/>
+                <Button x:Name="SortPriceBtn"  Content="Price ↕"   Grid.Column="1" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortPrice_Click"/>
+                <Button x:Name="SortBubbleBtn" Content="Bubble ↕"  Grid.Column="2" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortBubble_Click"/>
+                <TextBlock Text="Bubble %" Grid.Column="3"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           FontWeight="SemiBold"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                <Button x:Name="SortChangeBtn" Content="24h % ↕"   Grid.Column="4" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Click="SortChange_Click"/>
+                <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                    <TextBlock Text="Src"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               VerticalAlignment="Center"/>
+                    <controls:SourceLegendButton/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Rows -->
+        <Grid Grid.Row="3">
+            <ListView x:Name="ItemList"
+                      SelectionMode="None"
+                      IsItemClickEnabled="False"
+                      ItemContainerStyle="{StaticResource TableRow}"
+                      ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GoldRow">
+                        <Grid Padding="12,10" MinHeight="48">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2.2*"/>
+                                <ColumnDefinition Width="1.6*"/>
+                                <ColumnDefinition Width="1.3*"/>
+                                <ColumnDefinition Width="0.9*"/>
+                                <ColumnDefinition Width="0.9*"/>
+                                <ColumnDefinition Width="70"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{x:Bind Symbol}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="1" Text="{x:Bind FormattedPrice}"
+                                       FontSize="13" FontFamily="Consolas"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="2" Text="{x:Bind FormattedBubble}"
+                                       FontSize="12" FontFamily="Consolas"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{x:Bind BubbleAmount, Converter={StaticResource PriceColorConverter}}"/>
+
+                            <TextBlock Grid.Column="3" Text="{x:Bind FormattedBubblePercent}"
+                                       FontSize="12" FontFamily="Consolas"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{x:Bind BubblePercent, Converter={StaticResource PriceColorConverter}}"/>
+
+                            <TextBlock Grid.Column="4" Text="{x:Bind FormattedChange}"
+                                       FontSize="12" FontFamily="Consolas"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{x:Bind ChangePercent24h, Converter={StaticResource PriceColorConverter}}"/>
+
+                            <StackPanel Grid.Column="5" Orientation="Horizontal"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Spacing="3" ToolTipService.ToolTip="{x:Bind Source.Name}">
+                                <Ellipse Style="{StaticResource SourceDot}" Fill="{x:Bind Source, Converter={StaticResource SourceColorConverter}}"/>
+                                <TextBlock Text="{x:Bind Source.ShortCode}" FontSize="10" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <!-- Empty / loading state -->
+            <StackPanel x:Name="EmptyState"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="12"
+                        Visibility="Collapsed">
+                <ProgressRing x:Name="EmptyStateRing" Width="32" Height="32" IsActive="True"/>
+                <TextBlock x:Name="EmptyStateText"
+                           Text="Fetching gold data…"
+                           Style="{StaticResource BodyTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

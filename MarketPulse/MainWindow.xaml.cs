@@ -78,7 +78,8 @@ public sealed partial class MainWindow : Window
             "Commodities" => typeof(CommoditiesPage),
             "Crypto"      => typeof(CryptoPage),
             "Currencies"  => typeof(CurrenciesPage),
-            "IranGold"    => typeof(IranGoldPage),
+            "Gold"        => typeof(GoldPage),
+            "Sources"     => typeof(SourcesPage),
             _             => typeof(DashboardPage),
         };
         if (ContentFrame.CurrentSourcePageType != pageType)
